@@ -180,6 +180,40 @@ public class TestParameters {
     }
 
     @Test
+    public void testSize() {
+        Parameters p = new Parameters();
+        assertEquals(0, p.size());
+        p.addParameter("foo1", "value1");
+        assertEquals(1, p.size());
+        p.addParameter("foo2", "value2");
+        assertEquals(2, p.size());
+    }
+
+
+    /*
+     * A parameter rejected for exceeding the limit is not counted, so the
+     * count never exceeds the limit. Request.parseParts() subtracts the count
+     * from the part limit, so an over-counted query string would leave a
+     * negative, i.e. unlimited, part limit (CVE-2023-28709).
+     */
+    @Test
+    public void testSizeLimitExceeded() {
+        Parameters p = new Parameters();
+        p.setLimit(2);
+
+        p.addParameter("foo1", "value1");
+        p.addParameter("foo2", "value2");
+        try {
+            p.addParameter("foo3", "value3");
+            org.junit.Assert.fail("Expected an IllegalStateException");
+        } catch (IllegalStateException ise) {
+            // Expected
+        }
+        assertEquals(2, p.size());
+    }
+
+
+    @Test
     public void testAddParametersLimit() {
         Parameters p = new Parameters();
 
